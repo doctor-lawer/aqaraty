@@ -10,11 +10,13 @@ export interface MaintenanceRecord {
   title: string;
   cost: number;
   date: string;
+  propertyName?: string; // لصيانة العقار ككل
 }
 
 export interface TenantUnit {
   id: string;
   propertyName: string;
+  unitType: 'apartment' | 'shop'; // شقة أم محل
   unitNumber: string;
   floor: string;
   isOccupied: boolean;
