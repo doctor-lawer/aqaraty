@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { TenantUnit } from './types';
 import UtilitiesSection from './UtilitiesSection';
+import PhoneListSection from './PhoneListSection';
 
 interface Props { unit: TenantUnit; onClose: () => void; onSave: (u: TenantUnit) => void; onDelete: (id: string) => void; }
 
 export default function TenantProfileModal({ unit, onClose, onSave, onDelete }: Props) {
-  const [f, setF] = useState<TenantUnit>({ ...unit, unitType: unit.unitType || 'apartment', utilities: unit.utilities || [] });
+  const initialPhones = unit.phones && unit.phones.length > 0 ? unit.phones : unit.phone ? [unit.phone] : [];
+  const [f, setF] = useState<TenantUnit>({ ...unit, unitType: unit.unitType || 'apartment', phones: initialPhones, utilities: unit.utilities || [] });
   const [isLocked, setIsLocked] = useState<boolean>(Boolean(unit.tenantName || unit.monthlyRent > 0));
   const [rentStr, setRentStr] = useState(unit.monthlyRent ? String(unit.monthlyRent) : '');
   const [depStr, setDepStr] = useState(unit.depositAmount ? String(unit.depositAmount) : '');
@@ -23,18 +25,27 @@ export default function TenantProfileModal({ unit, onClose, onSave, onDelete }: 
   };
 
   const handleSave = () => {
-    const updated: TenantUnit = { ...f, monthlyRent: Number(rentStr) || 0, depositAmount: Number(depStr) || 0 };
+    const phonesList = f.phones || [];
+    const updated: TenantUnit = {
+      ...f,
+      phone: phonesList[0] || '',
+      phones: phonesList,
+      monthlyRent: Number(rentStr) || 0,
+      depositAmount: Number(depStr) || 0,
+    };
     setF(updated);
     setIsLocked(true);
     onSave(updated);
   };
+
+  const unitLabel = `${f.propertyName} — ${f.unitType === 'shop' ? 'محل' : 'شقة'} ${f.unitNumber}`;
 
   return (
     <div dir="rtl" className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 overflow-y-auto">
       <div className="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full p-4 space-y-3 my-auto">
         <div className="flex justify-between items-center border-b border-slate-800 pb-2">
           <div className="flex items-center gap-2">
-            <h2 className="font-bold text-amber-400">{f.propertyName} — {f.unitType === 'shop' ? 'محل' : 'شقة'} {f.unitNumber}</h2>
+            <h2 className="font-bold text-amber-400">{unitLabel}</h2>
             {isLocked && <span className="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-amber-300 border border-amber-500/30">🔒 محفوظ ومجمّد</span>}
           </div>
           <button onClick={onClose} className="px-2.5 py-1 rounded bg-slate-800 text-xs">✕ إغلاق</button>
@@ -59,12 +70,21 @@ export default function TenantProfileModal({ unit, onClose, onSave, onDelete }: 
             </label>
             <div><label className="text-slate-400">اسم المستأجر</label><input disabled={isLocked} value={f.tenantName} onChange={e => setF({ ...f, tenantName: e.target.value })} className="w-full p-2 rounded bg-slate-950 border border-slate-700 disabled:opacity-65" /></div>
             <div><label className="text-slate-400">الرقم القومي</label><input disabled={isLocked} value={f.nationalId} onChange={e => setF({ ...f, nationalId: e.target.value })} className="w-full p-2 rounded bg-slate-950 border border-slate-700 disabled:opacity-65" /></div>
-            <div><label className="text-slate-400">الهاتف</label><input disabled={isLocked} value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} className="w-full p-2 rounded bg-slate-950 border border-slate-700 disabled:opacity-65" /></div>
+
+            <PhoneListSection
+              phones={f.phones || []}
+              isLocked={isLocked}
+              tenantName={f.tenantName}
+              unitLabel={unitLabel}
+              monthlyRent={Number(rentStr) || 0}
+              onChange={phones => setF({ ...f, phones })}
+            />
+
             <div><label className="text-slate-400">يوم السداد الشهري</label><input disabled={isLocked} type="number" value={f.dueDay} onChange={e => setF({ ...f, dueDay: Number(e.target.value) })} className="w-full p-2 rounded bg-slate-950 border border-slate-700 disabled:opacity-65" /></div>
             <div><label className="text-slate-400">تاريخ إبرام العقد</label><input disabled={isLocked} type="date" value={f.contractStart} onChange={e => setF({ ...f, contractStart: e.target.value })} className="w-full p-2 rounded bg-slate-950 border border-slate-700 disabled:opacity-65" /></div>
             <div><label className="text-amber-400 font-bold">نهاية العقد (تنبيه 3 شهور)</label><input disabled={isLocked} type="date" value={f.contractEnd} onChange={e => setF({ ...f, contractEnd: e.target.value })} className="w-full p-2 rounded bg-slate-950 border border-amber-500/50 disabled:opacity-65" /></div>
             <div><label className="text-slate-400">الإيجار الشهري (ج.م)</label><input disabled={isLocked} type="text" inputMode="numeric" value={rentStr} onChange={e => { setRentStr(e.target.value); setPa(e.target.value); }} className="w-full p-2 rounded bg-slate-950 border border-slate-700 disabled:opacity-65" /></div>
-            <div><label className="text-slate-400">مبلغ التأمين (ج.م)</label><input disabled={isLocked} type="text" inputMode="numeric" value={depStr} onChange={e => setDepStr(e.target.value)} className="w-full p-2 rounded bg-slate-950 border border-slate-700 disabled:opacity-65" /></div>
+            <div className="sm:col-span-2"><label className="text-slate-400">مبلغ التأمين (ج.م)</label><input disabled={isLocked} type="text" inputMode="numeric" value={depStr} onChange={e => setDepStr(e.target.value)} className="w-full p-2 rounded bg-slate-950 border border-slate-700 disabled:opacity-65" /></div>
           </div>
         )}
 
@@ -86,14 +106,9 @@ export default function TenantProfileModal({ unit, onClose, onSave, onDelete }: 
           </div>
         )}
 
-        {tab === 'utils' && (
-          <UtilitiesSection records={f.utilities || []} onChange={u => setF({ ...f, utilities: u })} />
-        )}
+        {tab === 'utils' && <UtilitiesSection records={f.utilities || []} onChange={u => setF({ ...f, utilities: u })} />}
 
         {tab === 'maint' && (
           <div className="space-y-2 text-xs">
             <div className="grid grid-cols-3 gap-2">
               <input value={mt} onChange={e => setMt(e.target.value)} placeholder="بيان صيانة الوحدة..." className="p-2 rounded bg-slate-950 border border-slate-700" />
-              <input type="text" inputMode="numeric" value={mc} onChange={e => setMc(e.target.value)} placeholder="التكلفة" className="p-2 rounded bg-slate-950 border border-slate-700" />
-              <button onClick={() => { if (!mt || !mc) return; setF({ ...f, maintenances: [{ id: Date.now().toString(), title: mt, cost: Number(mc) || 0, date: new Date().toISOString().split('T')[0] }, ...f.maintenances] }); setMt(''); setMc(''); }} className="bg-amber-500 text-slate-950 rounded font-bold">+ صيانة</button>
-            </div>
