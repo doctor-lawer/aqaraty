@@ -108,3 +108,8 @@ export default function App() {
         )}
         <UnitsGrid units={visible} daysLeft={daysLeft} isRentOverdue={isRentOverdue} onSelect={u => setSel(u)} />
       </main>
+            {sel && <TenantProfileModal unit={sel} onClose={() => setSel(null)} onSave={u => { setUnits(units.map(x => x.id === u.id ? u : x)); setSel(null); }} onDelete={id => { setUnits(units.filter(x => x.id !== id)); setSel(null); }} />}
+    </div>
+  );
+}
+
