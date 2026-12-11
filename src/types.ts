@@ -5,18 +5,26 @@ export interface PaymentRecord {
   paidDate: string;
 }
 
+export interface UtilityBillRecord {
+  id: string;
+  type: 'gas' | 'electricity' | 'water';
+  month: string;
+  amount: number;
+  paidDate: string;
+}
+
 export interface MaintenanceRecord {
   id: string;
   title: string;
   cost: number;
   date: string;
-  propertyName?: string; // لصيانة العقار ككل
+  propertyName?: string;
 }
 
 export interface TenantUnit {
   id: string;
   propertyName: string;
-  unitType: 'apartment' | 'shop'; // شقة أم محل
+  unitType: 'apartment' | 'shop';
   unitNumber: string;
   floor: string;
   isOccupied: boolean;
@@ -31,5 +39,6 @@ export interface TenantUnit {
   idCardImage?: string;
   contractImage?: string;
   payments: PaymentRecord[];
+  utilities?: UtilityBillRecord[];
   maintenances: MaintenanceRecord[];
 }
