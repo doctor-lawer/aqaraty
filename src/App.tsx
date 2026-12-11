@@ -41,7 +41,7 @@ export default function App() {
   const backup = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify({ units, bMaint })], { type: 'application/json' }));
-    a.download = `aqaraty-${new Date().toISOString().split('T')[0]}.json`;
+    a.download = 'aqaraty-' + new Date().toISOString().split('T')[0] + '.json';
     a.click();
   };
 
@@ -66,7 +66,6 @@ export default function App() {
           </div>
         </div>
       </header>
-
       <main className="max-w-6xl mx-auto p-4 space-y-4">
         {showBM && (
           <div className="bg-slate-900 border border-red-500/40 rounded-xl p-4 space-y-3 text-xs">
@@ -77,31 +76,25 @@ export default function App() {
               <input type="text" inputMode="numeric" value={bmCost} onChange={e => setBmCost(e.target.value)} placeholder="التكلفة (ج.م)" className="p-2 rounded bg-slate-950 border border-slate-700" />
               <button onClick={() => { if (!bmTitle || !bmCost) return; setBMaint([{ id: Date.now().toString(), propertyName: bmProp, title: bmTitle, cost: Number(bmCost) || 0, date: new Date().toISOString().split('T')[0] }, ...bMaint]); setBmTitle(''); setBmCost(''); }} className="bg-red-600 text-white rounded font-bold py-2">+ إضافة تكلفة</button>
             </div>
-            <div className="max-h-36 overflow-y-auto space-y-1">
-              {bMaint.map(m => <div key={m.id} className="flex justify-between bg-slate-950 p-2 rounded"><span><b>{m.propertyName}:</b> {m.title} ({m.date})</span><span className="text-red-400 font-bold">{m.cost} ج.م</span></div>)}
-            </div>
+            <div className="max-h-36 overflow-y-auto space-y-1">{bMaint.map(m => <div key={m.id} className="flex justify-between bg-slate-950 p-2 rounded"><span><b>{m.propertyName}:</b> {m.title} ({m.date})</span><span className="text-red-400 font-bold">{m.cost} ج.م</span></div>)}</div>
           </div>
         )}
-
         {expiring.length > 0 && (
           <div className="bg-amber-500/15 border border-amber-400 rounded-xl p-3 space-y-2">
             <div className="font-bold text-amber-400 text-xs">🔔 تنبيه متكرر: عقود تنتهي خلال 3 شهور ({expiring.length})</div>
             <div className="flex flex-wrap gap-2">{expiring.map(u => <button key={u.id} onClick={() => setSel(u)} className="px-2.5 py-1 rounded bg-slate-950 border border-amber-500/40 text-xs">{u.propertyName} ({u.unitType === 'shop' ? 'محل' : 'شقة'} {u.unitNumber}) — <b>{u.tenantName}</b> ({daysLeft(u.contractEnd)} يوم)</button>)}</div>
           </div>
         )}
-
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
-          <div className="bg-slate-900 p-3 rounded-xl border border-slate-800"><div className="text-xs text-slate-400">الوحدات (شقق/محلات)</div><div className="text-xl font-bold">{units.length}</div></div>
+          <div className="bg-slate-900 p-3 rounded-xl border border-slate-800"><div className="text-xs text-slate-400">الوحدات</div><div className="text-xl font-bold">{units.length}</div></div>
           <div className="bg-slate-900 p-3 rounded-xl border border-slate-800"><div className="text-xs text-slate-400">الإيجار الشهري</div><div className="text-xl font-bold text-emerald-400">{income.toLocaleString()} ج.م</div></div>
-          <div className="bg-slate-900 p-3 rounded-xl border border-slate-800"><div className="text-xs text-slate-400">إجمالي الصيانة (وحدات+عقار)</div><div className="text-xl font-bold text-red-400">{(unitMaintCost + bldgMaintCost).toLocaleString()} ج.م</div></div>
+          <div className="bg-slate-900 p-3 rounded-xl border border-slate-800"><div className="text-xs text-slate-400">الصيانة (وحدات+عقار)</div><div className="text-xl font-bold text-red-400">{(unitMaintCost + bldgMaintCost).toLocaleString()} ج.م</div></div>
           <div className="bg-slate-900 p-3 rounded-xl border border-slate-800"><div className="text-xs text-slate-400">تنتهي خلال 3 شهور</div><div className="text-xl font-bold text-amber-400">{expiring.length}</div></div>
         </div>
-
         <div className="flex flex-wrap justify-between gap-2 bg-slate-900 p-2.5 rounded-xl">
-          <div className="flex flex-wrap gap-1">{props.map(p => <button key={p} onClick={() => { setProp(p); setBmProp(p === 'الكل' ? 'العقار الرئيسي' : p); }} className={`px-3 py-1 rounded-lg text-xs font-bold ${prop === p ? 'bg-emerald-600' : 'bg-slate-950 text-slate-400'}`}>{p}</button>)}</div>
+          <div className="flex flex-wrap gap-1">{props.map(p => <button key={p} onClick={() => { setProp(p); setBmProp(p === 'الكل' ? 'العقار الرئيسي' : p); }} className={'px-3 py-1 rounded-lg text-xs font-bold ' + (prop === p ? 'bg-emerald-600' : 'bg-slate-950 text-slate-400')}>{p}</button>)}</div>
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="🔍 بحث بالاسم أو الرقم..." className="px-3 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs w-full sm:w-56" />
         </div>
-
         {prop !== 'الكل' && visible.filter(u => u.isOccupied).length > 0 && (
           <div className="bg-slate-900 border border-emerald-500/30 rounded-xl p-3 space-y-2">
             <div className="text-xs font-bold text-emerald-400">📋 مستأجرو «{prop}» مرتبون حسب قرب انتهاء العقد (اضغط على الاسم لفتح الملف):</div>
@@ -109,13 +102,12 @@ export default function App() {
               {visible.filter(u => u.isOccupied).map(u => (
                 <div key={u.id} onClick={() => setSel(u)} className="py-2 px-2 flex justify-between items-center hover:bg-slate-800/60 rounded cursor-pointer text-xs">
                   <div><span className="font-bold text-amber-300 underline">{u.tenantName || 'بدون اسم'}</span> — {u.unitType === 'shop' ? 'محل' : 'شقة'} {u.unitNumber}</div>
-                  <div className={daysLeft(u.contractEnd) <= 90 ? 'text-amber-400 font-bold' : 'text-slate-400'}>ينتهي: {u.contractEnd || 'غير محدد'} ({daysLeft(u.contractEnd) < 9000 ? `${daysLeft(u.contractEnd)} يوم` : '-'})</div>
+                  <div className={daysLeft(u.contractEnd) <= 90 ? 'text-amber-400 font-bold' : 'text-slate-400'}>ينتهي: {u.contractEnd || 'غير محدد'} ({daysLeft(u.contractEnd) < 9000 ? daysLeft(u.contractEnd) + ' يوم' : '-'})</div>
                 </div>
               ))}
             </div>
           </div>
         )}
-
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {visible.map(u => {
             const d = daysLeft(u.contractEnd);
