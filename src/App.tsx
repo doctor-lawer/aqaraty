@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { TenantUnit, MaintenanceRecord } from './types';
 import TenantProfileModal from './TenantProfileModal';
+import UnitsGrid from './UnitsGrid';
 
 export default function App() {
   const [units, setUnits] = useState<TenantUnit[]>(() => {
@@ -108,8 +109,9 @@ export default function App() {
             </div>
           </div>
         )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {visible.map(u => {
-            const d = daysLeft(u.contractEnd);
-            const warn = u.isOccupied && d <= 90;
-            return (
+        <UnitsGrid units={visible} daysLeft={daysLeft} onSelect={u => setSel(u)} />
+      </main>
+      {sel && <TenantProfileModal unit={sel} onClose={() => setSel(null)} onSave={u => { setUnits(units.map(x => x.id === u.id ? u : x)); setSel(null); }} onDelete={id => { setUnits(units.filter(x => x.id !== id)); setSel(null); }} />}
+    </div>
+  );
+}
