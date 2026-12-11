@@ -31,6 +31,7 @@ export interface TenantUnit {
   tenantName: string;
   nationalId: string;
   phone: string;
+  phones?: string[];
   contractStart: string;
   contractEnd: string;
   monthlyRent: number;
