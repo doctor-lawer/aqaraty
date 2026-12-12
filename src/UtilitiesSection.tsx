@@ -33,6 +33,7 @@ export default function UtilitiesSection({ records, onChange }: Props) {
         {(['electricity', 'gas', 'water'] as const).map(t => (
           <button
             key={t}
+            type="button"
             onClick={() => setUType(t)}
             className={'flex-1 py-2 rounded-lg font-bold border ' + (uType === t ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-300 border-slate-800')}
           >
@@ -40,20 +41,18 @@ export default function UtilitiesSection({ records, onChange }: Props) {
           </button>
         ))}
       </div>
-
       <div className="grid grid-cols-3 gap-2">
         <input type="month" value={month} onChange={e => setMonth(e.target.value)} className="p-2 rounded bg-slate-950 border border-slate-700" />
         <input type="text" inputMode="numeric" value={amount} onChange={e => setAmount(e.target.value)} placeholder="قيمة الفاتورة (ج.م)" className="p-2 rounded bg-slate-950 border border-slate-700" />
-        <button onClick={addBill} className="bg-emerald-600 hover:bg-emerald-500 text-white rounded font-bold">+ تسجيل سداد</button>
+        <button type="button" onClick={addBill} className="bg-emerald-600 hover:bg-emerald-500 text-white rounded font-bold">+ تسجيل سداد</button>
       </div>
-
       <div className="max-h-44 overflow-y-auto space-y-1">
         {filtered.map(r => (
           <div key={r.id} className="flex justify-between items-center bg-slate-950 p-2 rounded border border-slate-800">
             <span>{labels[r.type]} — شهر <b>{r.month}</b>: <b className="text-emerald-400">{r.amount} ج.م</b></span>
             <div className="flex items-center gap-2">
               <span className="text-slate-400">{r.paidDate}</span>
-              <button onClick={() => onChange(records.filter(x => x.id !== r.id))} className="text-red-400 hover:text-red-300">✕</button>
+              <button type="button" onClick={() => onChange(records.filter(x => x.id !== r.id))} className="text-red-400 hover:text-red-300">✕</button>
             </div>
           </div>
         ))}
