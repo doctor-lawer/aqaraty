@@ -79,3 +79,15 @@ export default function TenantProfileModal({ unit, onClose, onSave, onDelete }: 
         {tab === 'maint' && (
           <div className="space-y-2 text-xs">
             <div className="grid grid-cols-3 gap-2"><input value={mt} onChange={e => setMt(e.target.value)} placeholder="بيان الصيانة..." className="p-2 rounded bg-slate-950 border border-slate-700" /><input type="text" inputMode="numeric" value={mc} onChange={e => setMc(e.target.value)} placeholder="التكلفة" className="p-2 rounded bg-slate-950 border border-slate-700" /><button onClick={() => { if (!mt || !mc) return; setF({ ...f, maintenances: [{ id: Date.now().toString(), title: mt, cost: Number(mc) || 0, date: new Date().toISOString().split('T')[0] }, ...f.maintenances] }); setMt(''); setMc(''); }} className="bg-amber-500 text-slate-950 rounded font-bold">+ صيانة</button></div>
+
+                        <div className="max-h-40 overflow-y-auto space-y-1">{f.maintenances.map(m => <div key={m.id} className="flex justify-between bg-slate-950 p-2 rounded"><span>{m.title} ({m.date})</span><span className="text-red-400">{m.cost} ج.م</span></div>)}</div>
+          </div>
+        )}
+        <div className="flex justify-between pt-2 border-t border-slate-800">
+          <button onClick={() => confirm('حذف الوحدة؟') && onDelete(f.id)} className="px-3 py-1.5 rounded bg-red-500/20 text-red-400 text-xs">🗑️ حذف</button>
+          {isLocked ? <button onClick={() => setIsLocked(false)} className="px-4 py-1.5 rounded bg-sky-500 text-slate-950 font-bold text-xs">✏️ تعديل البيانات</button> : <button onClick={handleSave} className="px-5 py-1.5 rounded bg-amber-500 text-slate-950 font-bold text-xs">💾 حفظ وتجميد الملف</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
