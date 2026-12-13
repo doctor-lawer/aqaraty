@@ -10,13 +10,16 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: 'temurin', java-version: '21' }
       - run: |
+          pip install pillow
+          python3 -c "from PIL import Image,ImageDraw;img=Image.new('RGBA',(1024,1024),'#022c22');d=ImageDraw.Draw(img);d.rounded_rectangle([40,40,984,984],radius=180,outline='#f59e0b',width=20);d.polygon([(220,790),(220,360),(370,250),(370,790)],fill='#d97706');d.polygon([(410,790),(410,190),(610,140),(610,790)],fill='#f59e0b');d.polygon([(650,790),(650,310),(804,390),(804,790)],fill='#fbbf24');d.rounded_rectangle([180,785,844,825],radius=20,fill='#fde68a');img.save('logo.png')"
           npm install
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npm install -D @capacitor/assets
           npm run build
-          echo '{"appId":"com.aqaraty.app","appName":"إدارة عقاراتي","webDir":"dist"}' > capacitor.config.json
+          echo '{"appId":"com.aqaraty.app","appName":"إدارة عقاراتي","webDir":"dist","server":{"allowNavigation":["*.whatsapp.com","wa.me"]}}' > capacitor.config.json
           npx cap add android
-          if [ -f "logo.png" ]; then mkdir -p assets && cp logo.png assets/logo.png && npx capacitor-assets generate --android --iconBackgroundColor '#064e3b' --splashBackgroundColor '#064e3b'; fi
+          mkdir -p assets && cp logo.png assets/logo.png
+          npx capacitor-assets generate --android --iconBackgroundColor '#022c22' --splashBackgroundColor '#022c22'
           npx cap sync android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
