@@ -19,11 +19,14 @@ export default function PhoneListSection({ phones, isLocked, tenantName, unitLab
     setNewPhone('');
   };
 
-  const getWaUrl = (raw: string) => {
+  const openWhatsApp = (raw: string) => {
     let digits = raw.replace(/\D/g, '');
     if (digits.startsWith('01')) digits = '2' + digits;
-    const msg = 'السلام عليكم أستاذ/ ' + (tenantName || 'الفاضل') + '، تحية طيبة من إدارة العقارات بخصوص ' + unitLabel + ' (القيمة الإيجارية: ' + monthlyRent + ' ج.م).';
-    return 'https://wa.me' + digits + '?text=' + encodeURIComponent(msg);
+    else if (digits.startsWith('00')) digits = digits.slice(2);
+    const msg = 'السلام عليكم أستاذ/ ' + (tenantName || 'الفاضل') + '، تحية طيبة من إدارة العقارات بخصوص ' + unitLabel + ' (الإيجار الشهري: ' + monthlyRent + ' ج.م).';
+    const encoded = encodeURIComponent(msg);
+    const webUrl = 'https://whatsapp.com' + digits + '&text=' + encoded;
+    window.open(webUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -52,9 +55,9 @@ export default function PhoneListSection({ phones, isLocked, tenantName, unitLab
               <a href={'tel:' + p.replace(/\s+/g, '')} className="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px]">
                 📞 اتصال
               </a>
-              <a href={getWaUrl(p)} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]">
+              <button type="button" onClick={() => openWhatsApp(p)} className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]">
                 💬 واتساب
-              </a>
+              </button>
               {!isLocked && (
                 <button type="button" onClick={() => onChange(phones.filter((_, i) => i !== idx))} className="px-2 py-1 rounded bg-red-500/20 text-red-400 text-[11px]">
                   ✕
