@@ -11,8 +11,8 @@ jobs:
         with: { distribution: 'temurin', java-version: '21' }
       - run: |
           sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
-          pip install pillow arabic-reshaper python-bidi
-          python3 -c "import arabic_reshaper;from bidi.algorithm import get_display;from PIL import Image,ImageDraw,ImageFont;img=Image.new('RGBA',(1024,1024),'#022c22');d=ImageDraw.Draw(img);d.rounded_rectangle([40,40,984,984],radius=180,outline='#f59e0b',width=20);d.polygon([(230,680),(230,310),(370,210),(370,680)],fill='#d97706');d.polygon([(410,680),(410,160),(610,115),(610,680)],fill='#f59e0b');d.polygon([(650,680),(650,270),(794,340),(794,680)],fill='#fbbf24');d.rounded_rectangle([180,675,844,710],radius=18,fill='#fde68a');txt=get_display(arabic_reshaper.reshape('طلعت مرعي'));font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',110);bb=d.textbbox((0,0),txt,font=font);d.text(((1024-(bb[2]-bb[0]))/2,745),txt,fill='#fde68a',font=font);img.save('logo.png')"
+          pip install pillow
+          python3 -c "from PIL import Image,ImageDraw,ImageFont;img=Image.new('RGBA',(1024,1024),'#022c22');d=ImageDraw.Draw(img);d.rounded_rectangle([40,40,984,984],radius=180,outline='#f59e0b',width=20);d.polygon([(230,680),(230,310),(370,210),(370,680)],fill='#d97706');d.polygon([(410,680),(410,160),(610,115),(610,680)],fill='#f59e0b');d.polygon([(650,680),(650,270),(794,340),(794,680)],fill='#fbbf24');d.rounded_rectangle([180,675,844,710],radius=18,fill='#fde68a');font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',110);d.text((512,810),'طلعت مرعي',fill='#fde68a',font=font,anchor='mm',direction='rtl',language='ar');img.save('logo.png')"
           npm install
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npm install -D @capacitor/assets
