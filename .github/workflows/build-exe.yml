@@ -8,18 +8,18 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - run: |
-          pip install pillow
-          python -c "from PIL import Image,ImageDraw;img=Image.new('RGBA',(1024,1024),'#022c22');d=ImageDraw.Draw(img);d.rounded_rectangle([40,40,984,984],radius=180,outline='#f59e0b',width=20);d.polygon([(220,790),(220,360),(370,250),(370,790)],fill='#d97706');d.polygon([(410,790),(410,190),(610,140),(610,790)],fill='#f59e0b');d.polygon([(650,790),(650,310),(804,390),(804,790)],fill='#fbbf24');d.rounded_rectangle([180,785,844,825],radius=20,fill='#fde68a');img.save('logo.png')"
+          pip install pillow arabic-reshaper python-bidi
+          python -c "import urllib.request,arabic_reshaper;from bidi.algorithm import get_display;from PIL import Image,ImageDraw,ImageFont;urllib.request.urlretrieve('https://github.com');img=Image.new('RGBA',(1024,1024),'#022c22');d=ImageDraw.Draw(img);d.rounded_rectangle([40,40,984,984],radius=180,outline='#f59e0b',width=20);d.polygon([(230,680),(230,310),(370,210),(370,680)],fill='#d97706');d.polygon([(410,680),(410,160),(610,115),(610,680)],fill='#f59e0b');d.polygon([(650,680),(650,270),(794,340),(794,680)],fill='#fbbf24');d.rounded_rectangle([180,675,844,710],radius=18,fill='#fde68a');txt=get_display(arabic_reshaper.reshape('طلعت مرعي'));font=ImageFont.truetype('f.ttf',115);bb=d.textbbox((0,0),txt,font=font);d.text(((1024-(bb[2]-bb[0]))/2,745),txt,fill='#fde68a',font=font);img.save('logo.png')"
           npm install
           npm install -D electron electron-builder
           npm run build
       - shell: pwsh
         run: |
-          'const {app,BrowserWindow,shell}=require("electron"),path=require("path");app.whenReady().then(()=>{const w=new BrowserWindow({width:1280,height:800,icon:path.join(__dirname,"logo.png"),autoHideMenuBar:true});w.webContents.setWindowOpenHandler(({url})=>{shell.openExternal(url);return{action:"deny"}});w.loadFile(path.join(__dirname,"dist/index.html"))});' | Set-Content electron-main.cjs
+          'const {app,BrowserWindow,shell}=require("electron"),path=require("path");app.whenReady().then(()=>{const w=new BrowserWindow({width:1280,height:800,title:"إدارة عقاراتي",icon:path.join(__dirname,"logo.png"),autoHideMenuBar:true});w.webContents.setWindowOpenHandler(({url})=>{shell.openExternal(url);return{action:"deny"}});w.loadFile(path.join(__dirname,"dist/index.html"))});' | Set-Content electron-main.cjs
           $p = Get-Content package.json | ConvertFrom-Json
           $p | Add-Member -NotePropertyName main -NotePropertyValue electron-main.cjs -Force
-          $p | Add-Member -NotePropertyName build -NotePropertyValue @{appId="com.aqaraty.app";productName="Aqaraty";directories=@{output="release"};files=@("dist/**/*","electron-main.cjs","logo.png");win=@{target=@("portable");icon="logo.png"}} -Force
+          $p | Add-Member -NotePropertyName build -NotePropertyValue @{appId="com.aqaraty.app";productName="إدارة عقاراتي";directories=@{output="release"};files=@("dist/**/*","electron-main.cjs","logo.png");win=@{target=@("nsis","portable");icon="logo.png";artifactName='${productName}-${version}-${arch}.${ext}'};nsis=@{oneClick=$false;allowToChangeInstallationDirectory=$true}} -Force
           $p | ConvertTo-Json -Depth 5 | Set-Content package.json
           npx electron-builder --win
       - uses: actions/upload-artifact@v4
-        with: { name: aqaraty-windows-exe, path: release/*.exe }
+        with: { name: إدارة-عقاراتي-Windows, path: release/*.exe }
