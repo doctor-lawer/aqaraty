@@ -8,12 +8,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - run: |
+          pip install pillow
+          python -c "from PIL import Image,ImageDraw;img=Image.new('RGBA',(1024,1024),'#022c22');d=ImageDraw.Draw(img);d.rounded_rectangle([40,40,984,984],radius=180,outline='#f59e0b',width=20);d.polygon([(220,790),(220,360),(370,250),(370,790)],fill='#d97706');d.polygon([(410,790),(410,190),(610,140),(610,790)],fill='#f59e0b');d.polygon([(650,790),(650,310),(804,390),(804,790)],fill='#fbbf24');d.rounded_rectangle([180,785,844,825],radius=20,fill='#fde68a');img.save('logo.png')"
           npm install
           npm install -D electron electron-builder
           npm run build
       - shell: pwsh
         run: |
-          'const {app,BrowserWindow}=require("electron"),path=require("path");app.whenReady().then(()=>{const w=new BrowserWindow({width:1280,height:800,autoHideMenuBar:true});w.loadFile(path.join(__dirname,"dist/index.html"))});' | Set-Content electron-main.cjs
+          'const {app,BrowserWindow,shell}=require("electron"),path=require("path");app.whenReady().then(()=>{const w=new BrowserWindow({width:1280,height:800,icon:path.join(__dirname,"logo.png"),autoHideMenuBar:true});w.webContents.setWindowOpenHandler(({url})=>{shell.openExternal(url);return{action:"deny"}});w.loadFile(path.join(__dirname,"dist/index.html"))});' | Set-Content electron-main.cjs
           $p = Get-Content package.json | ConvertFrom-Json
           $p | Add-Member -NotePropertyName main -NotePropertyValue electron-main.cjs -Force
           $p | Add-Member -NotePropertyName build -NotePropertyValue @{appId="com.aqaraty.app";productName="Aqaraty";directories=@{output="release"};files=@("dist/**/*","electron-main.cjs","logo.png");win=@{target=@("portable");icon="logo.png"}} -Force
