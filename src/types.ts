@@ -38,7 +38,11 @@ export interface TenantUnit {
   depositAmount: number;
   dueDay: number;
   idCardImage?: string;
+  idCardName?: string;
+  idCardType?: string;
   contractImage?: string;
+  contractName?: string;
+  contractType?: string;
   payments: PaymentRecord[];
   utilities?: UtilityBillRecord[];
   maintenances: MaintenanceRecord[];
